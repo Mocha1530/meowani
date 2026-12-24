@@ -44,6 +44,9 @@ const Studio = gpl`
  * @returns The JSON response containing the AniList query result, or an object with an `error` property on failure.
  */
 export async function GET(request: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   const searchParams = request.nextUrl.searchParams;
   const id = searchParams.get("id");
   const method = searchParams.get("method");
@@ -52,10 +55,10 @@ export async function GET(request: NextRequest) {
 
   try {
     let query;
-    let variables = {
+    const variables = {
       perPage: 10,
       page: 1,
-      id: id,
+      id,
       season: animeSeason,
       seasonYear,
     };

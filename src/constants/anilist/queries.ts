@@ -1,5 +1,15 @@
 import gpl from "graphql-tag";
 
+import {
+  titleFields,
+  coverImageFields,
+  dateFields,
+  pageInfoFields,
+  nextAiringEpisodeFields,
+  trailerFields,
+  mediaListItem,
+} from "./common";
+
 export const totalPage = gpl`
   query TotalPage {
     Page(page: 1, perPage: 1) {
@@ -9,14 +19,12 @@ export const totalPage = gpl`
       media(type: ANIME, genre_not_in: ["Hentai"]) {
         id
         title {
-          romaji
-          english
-          native
-          userPreferred
+          ...TitleFields
         }
       }
     }
   }
+  ${titleFields}
 `;
 
 export const page = gpl`
@@ -25,288 +33,101 @@ export const page = gpl`
       media(sort: SCORE_DESC, type: ANIME, genre_not_in: ["Hentai"]) {
         id
         title {
-          romaji
-          english
-          native
-          userPreferred
+          ...TitleFields
         }
       }
     }
   }
+  ${titleFields}
 `;
 
 export const trending = gpl`
   query Trending($perPage: Int, $page: Int) {
     Page(page: $page, perPage: $perPage) {
       pageInfo {
-        total
-        perPage
-        currentPage
-        lastPage
-        hasNextPage
+        ...PageInfoFields
       }
       media(sort: TRENDING_DESC, type: ANIME, genre_not_in: ["Hentai"]) {
-        id
-        idMal
-        title {
-          romaji
-          english
-          native
-          userPreferred
-        }
-        coverImage {
-          large
-          extraLarge
-          color
-        }
+        ...MediaListItem
         description
         bannerImage
-        episodes
-        status
-        duration
-        genres
-        season
-        format
-        averageScore
-        popularity
-        nextAiringEpisode {
-          airingAt
-          episode
-        }
-        seasonYear
-        startDate {
-          year
-          month
-          day
-        }
-        endDate {
-          year
-          month
-          day
-        }
         trailer {
-          id
-          site
-          thumbnail
+          ...TrailerFields
         }
       }
     }
   }
+  ${pageInfoFields}
+  ${mediaListItem}
+  ${trailerFields}
 `;
 
 export const top100anime = gpl`
   query Top100Anime($perPage: Int, $page: Int) {
     Page(page: $page, perPage: $perPage) {
       pageInfo {
-        total
-        perPage
-        currentPage
-        lastPage
-        hasNextPage
+        ...PageInfoFields
       }
       media(sort: SCORE_DESC, type: ANIME, genre_not_in: ["Hentai"]) {
-        id
-        idMal
-        title {
-          romaji
-          english
-          native
-          userPreferred
-        }
-        coverImage {
-          large
-          extraLarge
-          color
-        }
-        episodes
-        status
-        duration
-        genres
-        season
-        format
-        averageScore
-        popularity
-        nextAiringEpisode {
-          airingAt
-          episode
-        }
-        seasonYear
-        startDate {
-          year
-          month
-          day
-        }
-        endDate {
-          year
-          month
-          day
-        }
+        ...MediaListItem
       }
     }
   }
+  ${pageInfoFields}
+  ${mediaListItem}
 `;
 
 export const popular = gpl`
   query Popular($perPage: Int, $page: Int) {
     Page(page: $page, perPage: $perPage) {
       pageInfo {
-        total
-        perPage
-        currentPage
-        lastPage
-        hasNextPage
+        ...PageInfoFields
       }
       media(sort: POPULARITY_DESC, type: ANIME, genre_not_in: ["Hentai"]) {
-        id
-        idMal
-        title {
-          romaji
-          english
-          native
-          userPreferred
-        }
-        coverImage {
-          large
-          extraLarge
-          color
-        }
-        episodes
-        status
-        duration
-        genres
-        season
-        format
-        averageScore
-        popularity
-        nextAiringEpisode {
-          airingAt
-          episode
-        }
-        seasonYear
-        startDate {
-          year
-          month
-          day
-        }
-        endDate {
-          year
-          month
-          day
-        }
+        ...MediaListItem
       }
     }
   }
+  ${pageInfoFields}
+  ${mediaListItem}
 `;
 
 export const seasonal = gpl`
   query Seasonal($perPage: Int, $page: Int, $season: MediaSeason, $seasonYear: Int) {
     Page(page: $page, perPage: $perPage) {
       pageInfo {
-        total
-        perPage
-        currentPage
-        lastPage
-        hasNextPage
+        ...PageInfoFields
       }
       media(season: $season, seasonYear: $seasonYear, sort: POPULARITY_DESC, type: ANIME, genre_not_in: ["Hentai"]) {
-        id
-        idMal
-        title {
-          romaji
-          english
-          native
-          userPreferred
-        }
-        coverImage {
-          large
-          extraLarge
-          color
-        }
-        episodes
-        status
-        duration
-        genres
-        season
-        format
-        averageScore
-        popularity
-        nextAiringEpisode {
-          airingAt
-          episode
-        }
-        seasonYear
-        startDate {
-          year
-          month
-          day
-        }
-        endDate {
-          year
-          month
-          day
-        }
+        ...MediaListItem
       }
     }
   }
+  ${pageInfoFields}
+  ${mediaListItem}
 `;
 
 export const animeInfo = gpl`
   query AnimeInfo($id: Int) {
     Media(id: $id) {
-      id
-      idMal
-      title {
-        romaji
-        english
-        native
-        userPreferred
-      }
-      coverImage {
-        large
-        extraLarge
-        color
-      }
+      ...MediaListItem
       description
       bannerImage
       synonyms
       externalLinks {
         site
         url
+        type
       }
-      episodes
-      status
-      duration
-      genres
       tags {
         isAdult
         name
       }
       source
       type
-      format
-      averageScore
-      popularity
       countryOfOrigin
-      nextAiringEpisode {
-        airingAt
-        episode
-      }
-      season
-      seasonYear
-      startDate {
-        year
-        month
-        day
-      }
-      endDate {
-        year
-        month
-        day
-      }
       trailer {
-        id
-        site
-        thumbnail
+        ...TrailerFields
       }
       studios(isMain: true) {
         nodes {
@@ -321,16 +142,11 @@ export const animeInfo = gpl`
           node {
             id
             title {
-              romaji
-              english
-              native
-              userPreferred
+              ...TitleFields
             }
             format
             coverImage {
-              large
-              extraLarge
-              color
+              ...CoverImageFields
             }
             episodes
             chapters
@@ -344,23 +160,16 @@ export const animeInfo = gpl`
           mediaRecommendation {
             id
             title {
-              romaji
-              english
-              native
-              userPreferred
+              ...TitleFields
             }
             coverImage {
-              large
-              extraLarge
-              color
+              ...CoverImageFields
             }
             episodes
             status
             format
             nextAiringEpisode {
-              airingAt
-              timeUntilAiring
-              episode
+              ...NextAiringEpisodeFields
             }
           }
         }
@@ -370,37 +179,23 @@ export const animeInfo = gpl`
           id
           role
           node {
+            id
             name {
-              first
-              last
               full
-              native
-              userPreferred
             }
             image {
               large
-            }
-          }
-          voiceActorRoles {
-            voiceActor {
-              id
-              name {
-                first
-                middle
-                last
-                full
-                native
-                userPreferred
-              }
-              image {
-                large
-              }
             }
           }
         }
       }
     }
   }
+  ${mediaListItem}
+  ${trailerFields}
+  ${titleFields}
+  ${coverImageFields}
+  ${nextAiringEpisodeFields}
 `;
 
 export const advancedsearch = gpl`
@@ -427,11 +222,7 @@ export const advancedsearch = gpl`
   ) {
     Page(page: $page, perPage: 24) {
       pageInfo {
-        total
-        perPage
-        currentPage
-        lastPage
-        hasNextPage
+        ...PageInfoFields
       }
       media(
         id: $id,
@@ -457,26 +248,17 @@ export const advancedsearch = gpl`
         id
         idMal
         title {
-          english
-          romaji
-          native
-          userPreferred
+          ...TitleFields
         }
         coverImage {
-          extraLarge
-          large
-          color
+          ...CoverImageFields
         }
         bannerImage
         startDate {
-          year
-          month
-          day
+          ...DateFields
         }
         endDate {
-          year
-          month
-          day
+          ...DateFields
         }
         studios {
           nodes {
@@ -499,17 +281,16 @@ export const advancedsearch = gpl`
         averageScore
         popularity
         nextAiringEpisode {
-          airingAt
-          timeUntilAiring
-          episode
-        }
-        mediaListEntry {
-          id
-          status
+          ...NextAiringEpisodeFields
         }
       }
     }
   }
+  ${pageInfoFields}
+  ${titleFields}
+  ${coverImageFields}
+  ${dateFields}
+  ${nextAiringEpisodeFields}
 `;
 
 export const advancedstudio = gpl`
@@ -528,36 +309,23 @@ export const advancedstudio = gpl`
         perPage: 24
       ) {
         pageInfo {
-          total
-          perPage
-          currentPage
-          lastPage
-          hasNextPage
+          ...PageInfoFields
         }
         nodes {
           id
           idMal
           title {
-            english
-            romaji
-            native
-            userPreferred
+            ...TitleFields
           }
           coverImage {
-            extraLarge
-            large
-            color
+            ...CoverImageFields
           }
           bannerImage
           startDate {
-            year
-            month
-            day
+            ...DateFields
           }
           endDate {
-            year
-            month
-            day
+            ...DateFields
           }
           studios {
             nodes {
@@ -580,29 +348,24 @@ export const advancedstudio = gpl`
           averageScore
           popularity
           nextAiringEpisode {
-            airingAt
-            timeUntilAiring
-            episode
-          }
-          mediaListEntry {
-            id
-            status
+            ...NextAiringEpisodeFields
           }
         }
       }
     }
   }
+  ${pageInfoFields}
+  ${titleFields}
+  ${coverImageFields}
+  ${dateFields}
+  ${nextAiringEpisodeFields}
 `;
 
 export const schedule = gpl`
   query AiringSchedule($page: Int, $perPage: Int, $from: Int, $to: Int) {
     Page(page: $page, perPage: $perPage) {
       pageInfo {
-        total
-        perPage
-        currentPage
-        lastPage
-        hasNextPage
+        ...PageInfoFields
       }
       airingSchedules(airingAt_greater: $from, airingAt_lesser: $to) {
         episode
@@ -611,16 +374,11 @@ export const schedule = gpl`
         media {
           id
           title {
-            english
-            romaji
-            native
-            userPreferred
+            ...TitleFields
           }
           description
           coverImage {
-            extraLarge
-            large
-            color
+            ...CoverImageFields
           }
           bannerImage
           format
@@ -632,4 +390,7 @@ export const schedule = gpl`
       }
     }
   }
+  ${pageInfoFields}
+  ${titleFields}
+  ${coverImageFields}
 `;

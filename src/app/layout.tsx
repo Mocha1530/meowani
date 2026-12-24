@@ -1,119 +1,79 @@
-import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { GoogleAnalytics } from "@next/third-parties/google";
-import { Geist, Geist_Mono, Montserrat, Sora } from "next/font/google";
-import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { Sora } from "next/font/google";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
+import type { ReactNode } from "react";
+
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/shadcn/utils";
 
+import "./globals.css";
 import { SerwistProvider } from "./serwist";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/sonner";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
 
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-sans" });
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"] });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const sora = Sora({
-  variable: "--font-sora",
-  subsets: ["latin"],
-});
+const title = `${siteConfig.name} - Free Anime Streaming`;
 
 export const metadata: Metadata = {
-  title: {
-    default: "MeowAni - Free Anime Streaming",
-    template: "%s | MeowAni",
-  },
-  description:
-    "Watch anime online for free with no ads. Stream your favorite anime series in HD quality.",
+  metadataBase: new URL(siteConfig.url),
+  title: { default: title, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.description,
   authors: [{ name: "Yohan" }],
+  applicationName: siteConfig.name,
   openGraph: {
     type: "website",
-    siteName: "MeowAni - Free anime online",
-    title: "MeowAni - Free Anime Streaming",
-    description: "Watch anime online for free with no ads.",
-    images: ["/assets/logo/logo-4.png"],
-    url: "https://meowani.site/",
+    siteName: siteConfig.name,
+    title,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
+    url: siteConfig.url,
   },
   twitter: {
     card: "summary_large_image",
-    title: "MeowAni - Free Anime Streaming",
-    site: "MeowAni",
-    description: "Watch anime online for free with no ads.",
-    images: ["/assets/logo/logo-4.png"],
+    site: siteConfig.name,
+    title,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
   },
-  applicationName: "MeowAni",
   appleWebApp: {
     capable: true,
-    title: "MeowAni",
+    title: siteConfig.name,
     statusBarStyle: "default",
   },
-  formatDetection: {
-    telephone: false,
-  },
+  formatDetection: { telephone: false },
   icons: {
     icon: [{ url: "/favicon.ico", type: "image/x-icon" }],
     shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
   },
-  alternates: {
-    canonical: "https://meowani.site/",
-  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#8bdfea",
+  themeColor: siteConfig.themeColor,
 };
 
-/**
- * Application root layout that wraps page content with global font classes, providers, and analytics.
- *
- * @param children - The page content to render within the layout's provider hierarchy.
- * @returns The top-level HTML element containing the provider-wrapped application UI, analytics, and toast components.
- */
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: ReactNode;
-}>) {
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html
       lang="en"
-      className={cn(
-        "h-full",
-        "antialiased",
-        geistSans.variable,
-        geistMono.variable,
-        "font-sans",
-        montserrat.variable,
-        sora.variable,
-        "dark",
-      )}
+      className={cn("dark h-full font-sans antialiased", sora.variable)}
     >
-      <head />
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <SerwistProvider swUrl="/serwist/sw.js">
           <NuqsAdapter>
-            <TooltipProvider>
-              {children}
-              {/*<BackNavigationFix />*/}
-            </TooltipProvider>
+            <TooltipProvider>{children}</TooltipProvider>
           </NuqsAdapter>
         </SerwistProvider>
+        <Toaster />
         <Analytics />
         <SpeedInsights />
-        <Toaster />
+        <GoogleAnalytics gaId={siteConfig.gaId} />
       </body>
-      <GoogleAnalytics gaId="G-LNNQQ01K4K" />
     </html>
   );
 }

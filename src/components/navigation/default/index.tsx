@@ -1,126 +1,58 @@
-"use client";
-
-import * as React from "react";
+import { ClapperboardIcon, SlidersHorizontalIcon, TagsIcon } from "lucide-react";
 
 import { NavFilters } from "@/components/navigation/default/nav-filters";
-import { NavUser } from "@/components/navigation/default/nav-user";
 import { NavHeader } from "@/components/navigation/default/nav-header";
 import { NavMain } from "@/components/navigation/default/nav-main";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarRail,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { genreEnums } from "@/constants/anilist/enums";
-import {
-  ClapperboardIcon,
-  TagsIcon,
-  SlidersHorizontalIcon,
-} from "lucide-react";
+import { formatEnums, genreEnums } from "@/constants/anilist/enums";
+import { routes } from "@/lib/routes";
 
-const data = {
-  user: {
-    name: "Guest",
-    email: "example@gmail.com",
-    avatar: "/assets/logo/apple-touch-icon.png",
-    isAuth: false,
+const filters = [
+  {
+    title: "Type",
+    icon: <ClapperboardIcon />,
+    defaultOpen: true,
+    items: formatEnums.map(({ normal, query }) => ({
+      title: normal,
+      url: routes.browse({ formats: query }),
+    })),
   },
-  app: {
-    name: "MeowAni",
-    logo: "/assets/logo/logo-1.svg",
-    plan: "Free",
+  {
+    title: "Genre",
+    icon: <TagsIcon />,
+    items: genreEnums.map((genre) => ({
+      title: genre,
+      url: routes.browse({ genres: genre }),
+    })),
   },
-  navFilters: [
-    {
-      title: "Type",
-      url: "#",
-      icon: <ClapperboardIcon />,
-      isActive: true,
-      items: [
-        {
-          title: "Movies",
-          url: "/browse?formats=MOVIE",
-        },
-        {
-          title: "TV series",
-          url: "/browse?formats=TV",
-        },
-        {
-          title: "OVAs",
-          url: "/browse?formats=OVA",
-        },
-        {
-          title: "ONAs",
-          url: "/browse?formats=ONA",
-        },
-        {
-          title: "Specials",
-          url: "/browse?formats=TV_SHORT",
-        },
-      ],
-    },
-    {
-      title: "Genre",
-      url: "#",
-      icon: <TagsIcon />,
-      items: genreEnums.map((name) => {
-        const params = new URLSearchParams();
-        params.set("genres", name);
-        return {
-          title: name,
-          url: "/browse?" + params,
-        };
-      }),
-    },
-    {
-      title: "Others",
-      url: "#",
-      icon: <SlidersHorizontalIcon />,
-      items: [
-        {
-          title: "Subbed",
-          url: "#subbed-anime",
-        },
-        {
-          title: "Dubbed",
-          url: "#dubbed-anime",
-        },
-        {
-          title: "Most Popular",
-          url: "/browse?sort=POPULARITY_DESC",
-        },
-        {
-          title: "Events",
-          url: "#events",
-        },
-      ],
-    },
-  ],
-};
+  {
+    title: "Discover",
+    icon: <SlidersHorizontalIcon />,
+    items: [
+      { title: "Trending", url: routes.browse({ sort: "TRENDING_DESC" }) },
+      { title: "Most Popular", url: routes.browse({ sort: "POPULARITY_DESC" }) },
+      { title: "Top Rated", url: routes.browse({ sort: "SCORE_DESC" }) },
+    ],
+  },
+];
 
-/**
- * Render the application's collapsible sidebar with header, main navigation, filter sections, footer, and collapse rail.
- *
- * @param props - Props forwarded to the underlying `Sidebar` component
- * @returns The configured `Sidebar` React element used for app navigation
- */
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="select-none">
-        <NavHeader app={data.app} />
+        <NavHeader />
       </SidebarHeader>
       <SidebarContent className="select-none">
         <NavMain />
         <SidebarSeparator className="data-horizontal:w-auto" />
-        <NavFilters items={data.navFilters} />
+        <NavFilters items={filters} />
       </SidebarContent>
-      <SidebarFooter className="select-none">
-        <NavUser user={data.user} />
-      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

@@ -47,3 +47,4 @@ public/swe-worker*
 .env*.local
 
 
+!.env.example

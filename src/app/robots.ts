@@ -1,4 +1,5 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config/site";
 
 /**
  * Provide robots metadata for the site, specifying crawler rules and sitemap location.
@@ -27,6 +28,6 @@ export default function robots(): MetadataRoute.Robots {
       ],
       disallow: "/",
     },
-    sitemap: "https://meowani.site/sitemap.xml",
+    sitemap: `${siteConfig.url}/sitemap.xml`,
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { SocialSharing } from "@/components/custom/social-sharing";
+import { SocialSharing } from "@/components/shared/social-sharing";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 

@@ -11,6 +11,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { SearchIcon } from "lucide-react";
+import Link from "next/link";
+import { routes } from "@/lib/routes";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -31,12 +33,10 @@ export default function NavWithBreadcrumb({
 }: {
   children: React.ReactNode;
 }) {
-  const isMobile = false;
   return (
-    <SidebarProvider className="" defaultOpen={false}>
+    <SidebarProvider defaultOpen={false}>
       <AppSidebar />
       <SidebarInset className="md:bg-background/95 md:backdrop-blur-md md:border-b w-[calc(100%-var(--sidebar-width))] group-data-[collapsible=icon]:w-[calc(100%-var(--sidebar-width-icon))] min-w-0 flex-1 shrink transition-[width] duration-200 ease-linear overflow-hidden max-h-dvh">
-        {/*<header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">*/}
         <header className="md:absolute md:top-0 md:left-0 md:right-0 md:z-50 flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 px-4 justify-between">
           <div className="flex items-center gap-2 md:px-2.5 md:h-9 md:bg-background/50 md:backdrop-blur-sm md:rounded-md md:border-border dark:border-input md:shadow-xs">
             <SidebarTrigger className="-ms-1" />
@@ -58,15 +58,16 @@ export default function NavWithBreadcrumb({
               <DynamicBreadcrumb />
             </React.Suspense>
           </div>
-          <div className="hidden">
-            <Button
-              variant={isMobile ? "ghost" : "outline"}
-              size="icon"
-              className="md:rounded-full md:bg-background/50 md:backdrop-blur-md"
-            >
+          <Button
+            variant="outline"
+            size="icon"
+            className="md:bg-background/50 md:backdrop-blur-md"
+            asChild
+          >
+            <Link href={routes.browse()} aria-label="Search anime">
               <SearchIcon />
-            </Button>
-          </div>
+            </Link>
+          </Button>
         </header>
         {children}
       </SidebarInset>

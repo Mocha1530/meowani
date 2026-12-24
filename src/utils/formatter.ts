@@ -88,7 +88,7 @@ export class DateFormatter {
     this.date = new Date(unixTimestamp * 1000);
   }
 
-  get formattted(): string {
+  get formatted(): string {
     return Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "2-digit",
@@ -120,32 +120,4 @@ export const formatYearMonth = (year: number, month: number): string => {
     month: "short",
     year: "numeric",
   }).format(date);
-};
-
-export const truncateHTML = (
-  html: string,
-  limit: number,
-): { truncated: string | null; full: string } => {
-  if (html.length <= limit) return { truncated: null, full: html };
-
-  let truncated = html.slice(0, limit);
-
-  const lastOpen = truncated.lastIndexOf("<");
-  const lastClose = truncated.lastIndexOf(">");
-  if (lastOpen > lastClose) {
-    truncated = truncated.substring(0, lastOpen);
-  }
-
-  if (typeof document !== "undefined") {
-    const div = document.createElement("div");
-    div.innerHTML = truncated.trim() + "...";
-    return { truncated: div.innerHTML, full: html };
-  }
-
-  return { truncated: truncated.trim() + "...", full: html };
-};
-
-export const capitalizeFirst = (text: string): string => {
-  const result = text.toLowerCase();
-  return result.charAt(0).toUpperCase() + result.slice(1);
 };

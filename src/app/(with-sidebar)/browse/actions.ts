@@ -1,107 +1,57 @@
 "use server";
 
-import type { FilterState } from "@/types/catalog";
 import { anilistRequest } from "@/lib/anilist/client";
 import { advancedsearch, advancedstudio } from "@/constants/anilist/queries";
 import type {
   AdvancedSearchQuery,
-  AdvancedSearchQueryVariables,
-  MediaSort,
-  MediaSeason,
-  MediaStatus,
-  MediaFormat,
   AdvancedStudioSearchQuery,
-  PageInfo,
 } from "@/types/anilist-types";
-import { mapSimple, mapStatus } from "@/utils/mapper";
+import type { Filters } from "@/lib/catalog/filters";
+import { toSearchVariables } from "@/lib/catalog/variables";
+import { compact, toSummaries, type AnimeSummary } from "@/utils/mapper";
 
-const parseOptionalInt = (value?: string | null) => {
-  if (!value?.trim()) return null;
-  const parsed = Number(value);
-  return Number.isInteger(parsed) ? parsed : null;
-};
-
-export type CatalogResult =
-  | {
-      success: true;
-      pageInfo: PageInfo | null;
-      media: ReturnType<typeof mapSimple>;
-    }
+export type CatalogPage =
+  | { success: true; hasNextPage: boolean; media: AnimeSummary[] }
   | { success: false; error: string };
 
 /**
- * Fetches a paginated anime catalog from AniList using the provided filter state; if a studio filter is present, performs a studio-specific search.
- *
- * @param pageParam - Page number to request (1-based)
- * @param filters - UI filter state used to construct AniList search variables
- * @returns An object `{ pageInfo, media }` where `pageInfo` is AniList pagination information and `media` is an array of simplified media entries matching the filters
+ * One page of the catalog. AniList can only filter a studio's media by sort and
+ * page, so choosing a studio ignores the other filters (the UI says so).
  */
-export async function fetchCatalog({
-  pageParam = 1,
-  filters,
-}: {
-  pageParam: number;
-  filters: FilterState;
-}): Promise<CatalogResult> {
+export async function fetchCatalog(
+  filters: Filters,
+  page: number,
+): Promise<CatalogPage> {
   try {
-    const baseVariables = {
-      page: pageParam,
-      search: filters.Query || null,
-      type: "ANIME" as const,
-      format: filters.Formats.map((f) => f.value) as MediaFormat[],
-      genres: filters.Genres.map((g) => g.value),
-      tags: filters.Tags.map((t) => t.value),
-      seasonYear: filters.Year ? parseInt(filters.Year.value) : null,
-      season: (filters.Season?.value as MediaSeason) || null,
-      status: (filters.Status?.value as MediaStatus) || null,
-      sort: filters["Sort by"]
-        ? [filters["Sort by"].value as MediaSort]
-        : ["POPULARITY_DESC"],
-      durationGreater: parseOptionalInt(filters["Min Duration"]),
-      durationLesser: parseOptionalInt(filters["Max Duration"]),
-      episodesGreater: parseOptionalInt(filters["Min Episodes"]),
-      episodesLesser: parseOptionalInt(filters["Max Episodes"]),
-    } as AdvancedSearchQueryVariables;
+    const variables = toSearchVariables(filters, page);
+    const studioId = Number(filters.studio);
 
-    Object.keys(baseVariables).forEach((key) => {
-      const val = baseVariables[key as keyof typeof baseVariables];
-      if (
-        val === undefined ||
-        val === null ||
-        (Array.isArray(val) && val.length === 0)
-      ) {
-        delete baseVariables[key as keyof typeof baseVariables];
-      }
-    });
-    if (filters.Studio?.value) {
-      const variables = {
-        ...baseVariables,
-        studioId: filters.Studio ? parseInt(filters.Studio.value) : null,
-      };
+    if (studioId) {
       const raw = await anilistRequest<AdvancedStudioSearchQuery>(
         advancedstudio,
-        variables,
+        { page, sort: variables.sort, studioId },
+      );
+      const media = compact(raw.Studio?.media?.nodes).filter(
+        (m) => m.type === "ANIME" && !m.isAdult,
       );
       return {
         success: true,
-        pageInfo: raw.Studio?.media?.pageInfo ?? null,
-        media: mapSimple(raw.Studio?.media?.nodes ?? []),
-      };
-    } else {
-      const raw = await anilistRequest<AdvancedSearchQuery>(
-        advancedsearch,
-        baseVariables,
-      );
-      return {
-        success: true,
-        pageInfo: raw.Page?.pageInfo ?? null,
-        media: mapSimple(raw.Page?.media ?? []),
+        hasNextPage: !!raw.Studio?.media?.pageInfo?.hasNextPage,
+        media: toSummaries(media),
       };
     }
-  } catch (error) {
+
+    const raw = await anilistRequest<AdvancedSearchQuery>(
+      advancedsearch,
+      variables,
+    );
     return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to fetch catalog",
+      success: true,
+      hasNextPage: !!raw.Page?.pageInfo?.hasNextPage,
+      media: toSummaries(raw.Page?.media),
     };
+  } catch (error) {
+    console.error("[Catalog]", error);
+    return { success: false, error: "Failed to load the catalog" };
   }
 }

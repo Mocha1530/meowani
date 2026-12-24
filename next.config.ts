@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSerwist } from "@serwist/turbopack";
+import { remoteImagePatterns } from "./src/config/images";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS
@@ -7,23 +8,9 @@ const nextConfig: NextConfig = {
     : [],
   cacheComponents: true,
   images: {
-    // unoptimized: true,
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**.anilist.co",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "**.noitatnemucod.net",
-        port: "",
-        pathname: "/**",
-      },
-    ],
+    remotePatterns: remoteImagePatterns,
   },
 };
 

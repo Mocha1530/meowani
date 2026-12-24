@@ -1,105 +1,80 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { getRandomAnime } from "@/app/(with-sidebar)/actions";
+import { CompassIcon, LibraryIcon, ShuffleIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useTransition } from "react";
+import { toast } from "sonner";
 
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { getRandomAnime } from "@/app/(with-sidebar)/actions";
+import { useCloseSidebar } from "@/components/navigation/default/use-close-sidebar";
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
-import {
-  ChevronRightIcon,
-  CompassIcon,
-  HomeIcon,
-  LibraryIcon,
-  ShuffleIcon,
-} from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { routes } from "@/lib/routes";
 
-/**
- * Render the main sidebar navigation group labeled "Menu".
- *
- * @returns The sidebar group JSX element containing menu items for Library, Browse, and Random.
- */
+const LINKS = [
+  { title: "Library", href: routes.library, icon: LibraryIcon },
+  { title: "Browse", href: routes.browse(), icon: CompassIcon },
+];
+
+function Links({ pathname }: { pathname?: string }) {
+  const close = useCloseSidebar();
+  return LINKS.map(({ title, href, icon: Icon }) => (
+    <SidebarMenuItem key={href}>
+      <SidebarMenuButton
+        tooltip={title}
+        isActive={pathname?.startsWith(href)}
+        asChild
+      >
+        <Link href={href} onClick={close}>
+          <Icon />
+          {title}
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  ));
+}
+
+// The pathname is request data on dynamic routes, so it needs a boundary.
+const ActiveLinks = () => <Links pathname={usePathname()} />;
+
 export function NavMain() {
   const router = useRouter();
-  const [loadingRandom, setLoadingRandom] = useState(false);
+  const close = useCloseSidebar();
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
 
-  const randomLoading = loadingRandom || isPending;
-
-  const handleRandom = async () => {
-    setLoadingRandom(true);
-    setError(null);
-    const id = await getRandomAnime();
-    if (!id) {
-      setLoadingRandom(false);
-      setError("No anime found");
-      return;
-    }
-
-    startTransition(() => {
-      router.push(`/library/anime/${id}`);
+  const openRandom = () =>
+    startTransition(async () => {
+      const slug = await getRandomAnime().catch(() => null);
+      if (!slug) {
+        toast.error("Couldn't pick a random anime. Try again.");
+        return;
+      }
+      close();
+      router.push(routes.anime(slug));
     });
-
-    setLoadingRandom(false);
-  };
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Menu</SidebarGroupLabel>
       <SidebarMenu>
-        {/*<SidebarMenuItem>
-          <SidebarMenuButton tooltip="Home" asChild>
-            <Link href="/">
-              <HomeIcon />
-              Home
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>*/}
-        <SidebarMenuItem>
-          <SidebarMenuButton tooltip="Library" asChild>
-            <Link href="/library">
-              <LibraryIcon />
-              Library
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton tooltip="Browse" asChild>
-            <Link href="/browse">
-              <CompassIcon />
-              Browse
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        <Suspense fallback={<Links />}>
+          <ActiveLinks />
+        </Suspense>
         <SidebarMenuItem>
           <SidebarMenuButton
             tooltip="Random"
-            onClick={handleRandom}
-            disabled={randomLoading}
+            onClick={openRandom}
+            disabled={isPending}
           >
-            {randomLoading ? (
-              <Spinner data-icon="inline-start" />
-            ) : (
-              <ShuffleIcon />
-            )}
-            {error ? error : "Random"}
+            {isPending ? <Spinner /> : <ShuffleIcon />}
+            Random
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

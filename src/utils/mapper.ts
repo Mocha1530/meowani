@@ -1,136 +1,142 @@
 import type {
-  MediaStatus,
-  MediaRelation,
+  AnimeInfoQuery,
   MediaFormat,
-  Studio,
-  Media,
+  MediaRelation,
+  MediaStatus,
+  MediaType,
 } from "@/types/anilist-types";
+import { animeSlug } from "@/lib/routes";
+import { formatYearMonth } from "@/utils/formatter";
 
-export type TStatus =
-  | "CANCELLED"
-  | "FINISHED"
-  | "HIATUS"
-  | "UPCOMING"
-  | "ONGOING"
-  | "OTHER";
-
-export interface ISimpleAnimeData {
-  rank?: number;
-  description?: string;
-  relationType: string | null;
-  id: string | null;
-  title: string | null;
+/** The one shape every anime card renders. Enums stay raw; see utils/labels. */
+export interface AnimeSummary {
+  id: string;
+  title: string;
   image: string | null;
-  banner?: string;
+  banner: string | null;
   color: string | null;
-  type: string | null;
-  status: TStatus | null;
-  genres: string[] | [] | null;
-  episodes: number | string | null;
-  chapters: number | string | null;
-  studios: string[] | [] | null;
+  format: MediaFormat | null;
+  status: MediaStatus | null;
+  genres: string[];
+  episodes: number | null;
+  chapters: number | null;
+  description: string | null;
 }
 
-export const mapStatus = (status: MediaStatus): TStatus => {
-  switch (status) {
-    case "NOT_YET_RELEASED":
-      return "UPCOMING";
-    case "RELEASING":
-      return "ONGOING";
-    default:
-      return status;
-  }
-};
+export interface AnimeRelation extends AnimeSummary {
+  relationType: MediaRelation | null;
+  mediaType: MediaType | null;
+}
 
-export const mapRelationType = (
-  relationType: MediaRelation,
-): MediaRelation | undefined => {
-  if (!relationType) return;
-  switch (relationType) {
-    case "SPIN_OFF":
-      return "Spin Off" as MediaRelation;
-    case "SIDE_STORY":
-      return "Side Story" as MediaRelation;
-    default:
-      return (relationType[0].toUpperCase() +
-        relationType.slice(1).toLowerCase()) as MediaRelation;
-  }
-};
+export interface Character {
+  id: number;
+  role: string | null;
+  name: string;
+  image: string | null;
+}
 
-export const capitalize = (text: string): string => {
-  return text[0].toUpperCase() + text.slice(1).toUpperCase();
-};
+/** The subset of AniList `Media` a card needs. Every query result fits it. */
+export interface MediaLike {
+  id: number;
+  title?: { english?: string | null; romaji?: string | null } | null;
+  coverImage?: { large?: string | null; color?: string | null } | null;
+  bannerImage?: string | null;
+  format?: MediaFormat | null;
+  status?: MediaStatus | null;
+  genres?: (string | null)[] | null;
+  episodes?: number | null;
+  chapters?: number | null;
+  description?: string | null;
+}
 
-export const mapMediaType = (type: MediaFormat): string => {
-  switch (type) {
-    case "ONE_SHOT":
-      return "MANGA";
-    case "TV_SHORT":
-      return "SHORT";
-    default:
-      return type;
-  }
-};
+/** Drop the null holes AniList allows inside its lists. */
+export const compact = <T>(list: (T | null | undefined)[] | null | undefined) =>
+  (list ?? []).filter((item): item is T => item != null);
 
-interface MediaRecommendation {
-  mediaRecommendation: {
-    id: number;
-    title: any;
-    coverImage: string;
-    episodes: number;
-    status: string;
-    format: string;
-    nextAiringEpisode: any;
+export const mediaTitle = (media: MediaLike) =>
+  media.title?.english || media.title?.romaji || "Untitled";
+
+export function toSummary(media: MediaLike): AnimeSummary {
+  const title = mediaTitle(media);
+  return {
+    id: animeSlug(title, media.id),
+    title,
+    image: media.coverImage?.large ?? null,
+    banner: media.bannerImage ?? null,
+    color: media.coverImage?.color ?? null,
+    format: media.format ?? null,
+    status: media.status ?? null,
+    genres: compact(media.genres),
+    episodes: media.episodes ?? null,
+    chapters: media.chapters ?? null,
+    description: media.description ?? null,
   };
 }
 
-export const mapSimple = (data: any[]): ISimpleAnimeData[] =>
-  data
-    .filter((anime): anime is any & MediaRecommendation => {
-      return anime.mediaRecommendation !== null;
-    })
-    .map((anime, index) => {
-      let animeData;
-      if (anime.mediaRecommendation) {
-        animeData = anime.mediaRecommendation;
-      } else if (anime.node) {
-        animeData = anime.node;
-      } else animeData = anime;
+export const toSummaries = (
+  media: (MediaLike | null | undefined)[] | null | undefined,
+) => compact(media).map(toSummary);
 
-      const title =
-        animeData.title?.english || animeData.title?.romaji || animeData.title;
-      const id = `${title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")}-${animeData.id}`;
-      const status = mapStatus(animeData.status);
+export function toAnimeDetail(media: NonNullable<AnimeInfoQuery["Media"]>) {
+  const { nextAiringEpisode: next, startDate, endDate } = media;
+  const yearMonth = (date: typeof startDate) =>
+    date?.year && date.month ? formatYearMonth(date.year, date.month) : null;
 
-      const relationType = animeData.relationType
-        ? mapRelationType(animeData.relationType)
-        : mapRelationType(anime.relationType);
+  return {
+    ...toSummary(media),
+    numericId: media.id,
+    romajiTitle: media.title?.romaji ?? null,
+    coverLarge: media.coverImage?.extraLarge ?? media.coverImage?.large ?? null,
+    heroImage: media.bannerImage ?? media.coverImage?.extraLarge ?? null,
+    season: media.season ?? null,
+    seasonYear: media.seasonYear ?? null,
+    score: media.averageScore ?? null,
+    studios: compact(media.studios?.nodes).map((studio) => studio.name),
+    tags: compact(media.tags)
+      .filter((tag) => !tag.isAdult)
+      .map((tag) => tag.name),
+    synonyms: compact(media.synonyms),
+    links: compact(media.externalLinks).flatMap((link) =>
+      link.url ? [{ site: link.site, url: link.url, type: link.type }] : [],
+    ),
+    trailerUrl:
+      media.trailer?.id && media.trailer.site === "youtube"
+        ? `https://youtube.com/watch?v=${media.trailer.id}`
+        : null,
+    nextEpisode: next
+      ? { airingAt: next.airingAt, episode: next.episode }
+      : null,
+    releaseDate: yearMonth(startDate),
+    endDate: yearMonth(endDate),
+    relations: compact(media.relations?.edges).flatMap((edge): AnimeRelation[] =>
+      edge.node
+        ? [
+            {
+              ...toSummary(edge.node),
+              relationType: edge.relationType ?? null,
+              mediaType: edge.node.type ?? null,
+            },
+          ]
+        : [],
+    ),
+    characters: compact(media.characters?.edges).flatMap((edge): Character[] =>
+      edge.node
+        ? [
+            {
+              id: edge.id ?? edge.node.id,
+              role: edge.role ?? null,
+              name: edge.node.name?.full ?? "Unknown",
+              image: edge.node.image?.large ?? null,
+            },
+          ]
+        : [],
+    ),
+    recommendations: toSummaries(
+      compact(media.recommendations?.nodes).map(
+        (node) => node.mediaRecommendation,
+      ),
+    ),
+  };
+}
 
-      const type = animeData.format
-        ? mapMediaType(animeData.format)
-        : animeData.type
-          ? mapMediaType(animeData.type)
-          : null;
-
-      return {
-        relationType: relationType || null,
-        rank: index + 1,
-        id,
-        title,
-        image: animeData.coverImage?.large || animeData.image,
-        banner: animeData.bannerImage,
-        type,
-        status: status ? (capitalize(status) as TStatus) : null,
-        genres: animeData.genres,
-        episodes: animeData.episodes,
-        chapters: animeData.chapters,
-        studios: animeData.studios
-          ? animeData.studios.nodes?.map((studio: Studio) => studio.name)
-          : null,
-        color: animeData.coverImage?.color || animeData.color,
-        description: animeData.description,
-      };
-    });
+export type AnimeDetail = ReturnType<typeof toAnimeDetail>;

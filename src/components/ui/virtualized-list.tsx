@@ -11,7 +11,6 @@ export type Virtualizer = ReturnType<
 >;
 
 interface VirtualizedComboboxListProps {
-  items: Item[];
   itemHeight?: number;
   overscan?: number;
   paddingStart?: number;
@@ -23,7 +22,6 @@ interface VirtualizedComboboxListProps {
 }
 
 interface Item {
-  id: number;
   label: string;
   value: string;
 }
@@ -41,7 +39,7 @@ export function VirtualizedComboboxList({
   overscan = 20,
   className,
   virtualizerRef,
-}: Omit<VirtualizedComboboxListProps, "items">) {
+}: VirtualizedComboboxListProps) {
   const parentRef = React.useRef<HTMLDivElement>(null);
   const items = ComboboxPrimitive.useFilteredItems<Item>();
 
@@ -64,7 +62,6 @@ export function VirtualizedComboboxList({
     [virtualizer],
   );
 
-  const totalSize = virtualizer.getTotalSize();
 
   if (!items.length) {
     return null;
