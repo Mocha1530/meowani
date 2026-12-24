@@ -1,19 +1,22 @@
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
+import { Suspense } from "react";
 
 import { CatalogFilters } from "@/components/catalog/filters";
 import { CatalogResults } from "@/components/catalog/results";
+import { CatalogSkeleton } from "@/components/catalog/skeleton";
 import { PageScroll } from "@/components/shared/page-scroll";
 import { loadFilters } from "@/lib/catalog/filters";
+import { loadCatalog } from "@/lib/catalog/load";
 import { catalogQueryOptions } from "@/lib/catalog/query";
 
-export default async function BrowsePage({
-  searchParams,
-}: {
+type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+};
+
+async function Catalog({ searchParams }: Props) {
   const filters = loadFilters(await searchParams);
   const queryClient = new QueryClient();
-  await queryClient.prefetchInfiniteQuery(catalogQueryOptions(filters));
+  await queryClient.prefetchInfiniteQuery(catalogQueryOptions(filters, loadCatalog));
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -23,5 +26,13 @@ export default async function BrowsePage({
         <CatalogResults />
       </PageScroll>
     </HydrationBoundary>
+  );
+}
+
+export default async function BrowsePage(props: Props) {
+  return (
+    <Suspense fallback={<CatalogSkeleton />}>
+      <Catalog {...props} />
+    </Suspense>
   );
 }

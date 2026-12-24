@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
@@ -39,21 +40,23 @@ export function CoverDialog({
           className="object-cover"
         />
       </DialogTrigger>
-      <DialogContent className="w-max max-w-[90vw] sm:max-w-[90vw] border-none bg-transparent p-0 shadow-none ring-0">
+      <DialogContent showCloseButton={false} className="w-max max-w-[90vw] sm:max-w-[90vw] border-none bg-transparent p-0 shadow-none ring-0">
         <DialogTitle className="sr-only">{title} cover</DialogTitle>
         <DialogDescription className="sr-only">
           Full-size cover image
         </DialogDescription>
-        <Image
-          src={fullImage || image || shimmer}
-          alt={`${title} cover`}
-          placeholder="blur"
-          blurDataURL={shimmer}
-          width={800}
-          height={1200}
-          sizes="90vw"
-          className="aspect-2/3 h-[min(85vh,130vw)] w-auto rounded-xl object-contain"
-        />
+        <DialogClose aria-label="Close cover" className="cursor-zoom-out">
+          <Image
+            src={fullImage || image || shimmer}
+            alt={`${title} cover`}
+            placeholder="blur"
+            blurDataURL={shimmer}
+            width={800}
+            height={1200}
+            sizes="90vw"
+            className="h-auto w-[min(90vh,58vh)] rounded-xl"
+          />
+        </DialogClose>
       </DialogContent>
     </Dialog>
   );

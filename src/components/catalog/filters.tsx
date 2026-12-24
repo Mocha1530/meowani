@@ -1,7 +1,7 @@
 "use client";
 
 import { SearchIcon, SlidersVerticalIcon, Trash2Icon } from "lucide-react";
-import { debounce } from "nuqs";
+// import { debounce } from "nuqs";
 import * as React from "react";
 
 import { PAGE_X } from "@/components/shared/layout";
@@ -23,7 +23,7 @@ import { FilterSelect } from "./filter-select";
 import { useFilters } from "./use-filters";
 
 /** Write the URL only after a pause in typing. */
-const TYPING = { limitUrlUpdates: debounce(350) };
+// const TYPING = { limitUrlUpdates: debounce(350) };
 
 export function CatalogFilters() {
   const [filters, setFilters] = useFilters();
@@ -47,7 +47,7 @@ export function CatalogFilters() {
             aria-label="Search anime"
             placeholder="Search for anime, movies..."
             value={filters.q}
-            onChange={(e) => setFilters({ q: e.target.value || null }, TYPING)}
+            onChange={(e) => setFilters({ q: e.target.value || null })}
           />
           <InputGroupAddon align="inline-start">
             <SearchIcon />
@@ -93,7 +93,7 @@ export function CatalogFilters() {
                 placeholder={placeholder}
                 value={filters[key]}
                 onChange={(e) =>
-                  setFilters({ [key]: e.target.value || null }, TYPING)
+                  setFilters({ [key]: e.target.value || null })
                 }
               />
             </label>

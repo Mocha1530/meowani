@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useTransition } from "react";
 import { toast } from "sonner";
 
-import { getRandomAnime } from "@/app/(with-sidebar)/actions";
+// import { getRandomAnime } from "@/app/(with-sidebar)/actions";
 import { useCloseSidebar } from "@/components/navigation/default/use-close-sidebar";
 import {
   SidebarGroup,
@@ -51,7 +51,7 @@ export function NavMain() {
 
   const openRandom = () =>
     startTransition(async () => {
-      const slug = await getRandomAnime().catch(() => null);
+      const slug: string | null = await fetch(`/~/random`).then((response) => response.json()).then((body) => body.slug).catch(() => null);
       if (!slug) {
         toast.error("Couldn't pick a random anime. Try again.");
         return;

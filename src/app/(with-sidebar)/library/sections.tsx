@@ -10,16 +10,18 @@ import type { PopularQuery } from "@/types/anilist-types";
 import { AnimeSeason } from "@/utils/current-season";
 import { toSummaries, type AnimeSummary } from "@/utils/mapper";
 
+const LISTS = { trending, popular, seasonal };
+
 /** Cached list fetch. Failures throw, so they are never cached. */
 async function getList(
-  query: typeof popular,
+  list: keyof typeof LISTS,
   variables: Record<string, string | number>,
 ) {
   "use cache";
   cacheLife("hours");
   cacheTag("library");
 
-  const raw = await anilistRequest<PopularQuery>(query, {
+  const raw = await anilistRequest<PopularQuery>(LISTS[list], {
     page: 1,
     perPage: 12,
     ...variables,
@@ -64,7 +66,7 @@ async function SeasonRow({ title, next }: { title: string; next?: boolean }) {
     <Row
       title={title}
       href={routes.browse({ season, year })}
-      fetcher={() => getList(seasonal, { season, seasonYear: year })}
+      fetcher={() => getList("seasonal", { season, seasonYear: year })}
     />
   );
 }
@@ -72,7 +74,7 @@ async function SeasonRow({ title, next }: { title: string; next?: boolean }) {
 export async function SpotlightSection() {
   let items: AnimeSummary[];
   try {
-    items = await getList(trending, {});
+    items = await getList("trending", {});
   } catch (error) {
     console.error("[Library] Spotlight", error);
     return <SpotlightUnavailable />;
@@ -88,7 +90,7 @@ export const librarySections = [
       <Row
         title={title}
         href={routes.browse({ sort: "TRENDING_DESC" })}
-        fetcher={() => getList(trending, {})}
+        fetcher={() => getList("trending", {})}
       />
     ),
   },
@@ -102,7 +104,7 @@ export const librarySections = [
       <Row
         title={title}
         href={routes.browse({ sort: "POPULARITY_DESC" })}
-        fetcher={() => getList(popular, {})}
+        fetcher={() => getList("popular", {})}
       />
     ),
   },

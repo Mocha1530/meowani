@@ -7,7 +7,9 @@
  */
 import {
   createLoader,
+  createSerializer,
   parseAsArrayOf,
+  parseAsInteger,
   parseAsString,
   type inferParserType,
 } from "nuqs/server";
@@ -34,3 +36,8 @@ export const filterParsers = {
 export type Filters = inferParserType<typeof filterParsers>;
 
 export const loadFilters = createLoader(filterParsers);
+
+export const serializeFilters = createSerializer({
+  ...filterParsers,
+  page: parseAsInteger,
+});

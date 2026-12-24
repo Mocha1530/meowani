@@ -10,6 +10,20 @@ import {
   mediaListItem,
 } from "./common";
 
+export const randomMedia = gpl`
+  query RandomMedia($page: Int) {
+    Page(page: $page, perPage: 1) {
+      media(sort: SCORE_DESC, type: ANIME, genre_not_in: ["Hentai"]) {
+        id
+        title {
+          ...TitleFields
+        }
+      }
+    }
+  }
+  ${titleFields}
+`;
+
 export const totalPage = gpl`
   query TotalPage {
     Page(page: 1, perPage: 1) {

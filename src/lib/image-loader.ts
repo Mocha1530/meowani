@@ -19,12 +19,10 @@ export default function customImageLoader({
 }: ImageLoaderProps): string {
   // const baseUrl = "https://alpha.meowani.site";
   // const fullSrc = src.startsWith("/") ? `${baseUrl}${src}` : src;
-  const fullSrc = src;
+  const params = new URLSearchParams({ w: String(width) });
+  if (src.startsWith("/")) return `${src}?${params}`;
 
-  const params = new URLSearchParams();
-  params.set("url", fullSrc);
-  params.set("w", width.toString());
-  if (quality) params.set("q", quality.toString());
-
-  return `/~/image?${params.toString()}`;
+  params.set("url", src);
+  if (quality) params.set("q", String(quality));
+  return `/~/image?${params}`;
 }

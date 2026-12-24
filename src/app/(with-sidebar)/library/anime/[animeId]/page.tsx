@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import sanitizeHTML from "sanitize-html";
 
 import { AnimeBanner } from "@/components/anime/banner";
 import { AnimeCarousel } from "@/components/anime/carousel";
+import { AnimeDetailSkeleton } from "@/components/anime/detail-skeleton";
 import { AnimeTabs } from "@/components/anime/tabs";
 import { PageScroll } from "@/components/shared/page-scroll";
 import { getAnimeBySlug } from "@/lib/anime/detail";
@@ -13,7 +15,7 @@ import { routes } from "@/lib/routes";
 
 type Props = { params: Promise<{ animeId: string }> };
 
-export default async function AnimePage({ params }: Props) {
+async function Anime({ params }: Props) {
   const anime = await getAnimeBySlug((await params).animeId);
   if (!anime) notFound();
 
@@ -28,6 +30,20 @@ export default async function AnimePage({ params }: Props) {
       />
     </PageScroll>
   );
+}
+
+export default function AnimePags(props: Props) {
+  return (
+    <Suspense 
+      fallback={
+        <PageScroll>
+          <AnimeDetailSkeleton />
+        </PageScroll>
+      }
+    >
+      <Anime {...props} />
+    </Suspense>
+  )
 }
 
 /** Plain-text summary for meta tags. */

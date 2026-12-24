@@ -1,6 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import sharp from "sharp";
-
 import { remoteImageHosts } from "@/config/images";
 
 /** next/image's default widths. Anything else would let callers bust the cache. */
@@ -80,6 +78,9 @@ export async function GET(request: NextRequest) {
     if (!request.headers.get("accept")?.includes("image/webp")) {
       return passThrough();
     }
+
+    const sharp = await import("sharp").then((m) => m.default, () => null);
+    if (!sharp) return passThrough();
 
     // Low effort: WebP encoding time matters more here than the last few KB.
     const output = await sharp(input)
