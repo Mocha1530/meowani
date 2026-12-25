@@ -16,9 +16,29 @@ const LISTS = { trending, popular, seasonal };
 async function getList(
   list: keyof typeof LISTS,
   variables: Record<string, string | number>,
+  life: "weeks" | "days" | "hours" | "minutes" | "seconds" = "hours",
 ) {
   "use cache";
-  cacheLife("hours");
+  switch (life) {
+    case "weeks":
+      cacheLife("weeks");
+      break;
+    case "days":
+      cacheLife("days");
+      break;
+    case "hours":
+      cacheLife("hours");
+      break;
+    case "minutes":
+      cacheLife("minutes");
+      break;
+    case "seconds":
+      cacheLife("seconds");
+      break;
+    default:
+      cacheLife("hours");
+  }
+  // cacheLife(life);
   cacheTag("library");
 
   const raw = await anilistRequest<PopularQuery>(LISTS[list], {
@@ -74,7 +94,7 @@ async function SeasonRow({ title, next }: { title: string; next?: boolean }) {
 export async function SpotlightSection() {
   let items: AnimeSummary[];
   try {
-    items = await getList("trending", {});
+    items = await getList("trending", {}, "weeks");
   } catch (error) {
     console.error("[Library] Spotlight", error);
     return <SpotlightUnavailable />;

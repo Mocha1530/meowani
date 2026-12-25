@@ -3,7 +3,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { useInView } from "react-intersection-observer";
-import { useDebounce } from "use-debounce";
+// import { useDebounce } from "use-debounce";
 
 import { AnimeCard } from "@/components/anime/card";
 import { EndOfContent } from "@/components/shared/end-of-content";
@@ -18,8 +18,8 @@ import { useFilters } from "./use-filters";
 
 export function CatalogResults() {
   // The inputs update on every keystroke; only the settled value is fetched.
-  const [current] = useFilters();
-  const [filters] = useDebounce(current, 350);
+  const [filters] = useFilters();
+  // const [filters] = useDebounce(current, 350);
   const {
     data,
     isPending,
@@ -33,6 +33,7 @@ export function CatalogResults() {
     ...catalogQueryOptions(filters),
     // Keep the current grid on screen while new filters load.
     placeholderData: (previous) => previous,
+    retry: false, 
   });
   const { ref, inView } = useInView({ rootMargin: "600px" });
 

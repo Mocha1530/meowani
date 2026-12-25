@@ -113,7 +113,15 @@ export function CatalogFilters() {
             />
           ))}
           {rangeFilters.map(({ key, label, placeholder, min }) => (
-            {/*
+            <RangeInput 
+              key={key}
+              label={label}
+              placeholder={placeholder}
+              min={min}
+              value={filters[key]}
+              onCommit={(value) => setFilters({ [key]: value || null })}
+            />
+            /*
               <label key={key} className="flex min-w-0 flex-col">
               <span className="py-1.5 text-xs font-bold text-muted-foreground">
                 {label}
@@ -129,15 +137,7 @@ export function CatalogFilters() {
                 }
               />
             </label>
-            */}
-            <RangeInput 
-              key={key}
-              label={label}
-              placeholder={placeholder}
-              min={min}
-              value={filters[key]}
-              onCommit={(value) => setFilters({ [key]: value || null })}
-            />
+            */
           ))}
         </div>
         {filters.studio && (

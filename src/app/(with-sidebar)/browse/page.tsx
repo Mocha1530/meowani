@@ -1,4 +1,5 @@
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
+import { io } from "next/cache";
 import { Suspense } from "react";
 
 import { CatalogFilters } from "@/components/catalog/filters";
@@ -15,6 +16,7 @@ type Props = {
 
 async function Catalog({ searchParams }: Props) {
   const filters = loadFilters(await searchParams);
+  await io();
   const queryClient = new QueryClient();
   await queryClient.prefetchInfiniteQuery(catalogQueryOptions(filters, loadCatalog));
 
