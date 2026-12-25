@@ -1,3 +1,5 @@
+import { cacheLife } from "next/cache";
+
 import { anilistRequest } from "@/lib/anilist/client";
 import { advancedsearch, advancedstudio } from "@/constants/anilist/queries";
 import type {
@@ -12,32 +14,39 @@ export type CatalogPage = { success: true; hasNextPage: boolean, media: AnimeSum
 
 export async function loadCatalog(filters: Filters, page: number): Promise<CatalogPage> {
   try {
-    const variables = toSearchVariables(filters, page);
-    const studioId = Number(filters.studio);
+    return await fetchPage(filters, page);
+  } catch (error) {
+    console.error("[Catalog]", error instanceof Error ? error.message : error);
+    return { success: false, error: "Failed to load catalog" };
+  }
+}
 
-    if (studioId) {
-      const raw = await anilistRequest<AdvancedStudioSearchQuery>(advancedstudio, { page, sort: variables.sort, studioId});
-      const media = compact(raw.Studio?.media?.nodes).filter(
-        (m) => m.type === "ANIME" && !m.isAdult,
-      );
-      return {
-        success: true,
-        hasNextPage: !!raw.Studio?.media?.pageInfo?.hasNextPage,
-        media: toSummaries(media),
-      };
-    }
+async function fetchPage(filters: Filters, page: number): Promise<CatalogPage> {
+  "use cache";
+  cacheLife("minutes");
 
-    const raw = await anilistRequest<AdvancedSearchQuery>(
-      advancedsearch,
-      variables,
+  const variables = toSearchVariables(filters, page);
+  const studioId = Number(filters.studio);
+
+  if (studioId) {
+    const raw = await anilistRequest<AdvancedStudioSearchQuery>(advancedstudio, { page, sort: variables.sort, studioId});
+    const media = compact(raw.Studio?.media?.nodes).filter(
+      (m) => m.type === "ANIME" && !m.isAdult,
     );
     return {
       success: true,
-      hasNextPage: !!raw.Page?.pageInfo?.hasNextPage,
-      media: toSummaries(raw.Page?.media),
+      hasNextPage: !!raw.Studio?.media?.pageInfo?.hasNextPage,
+      media: toSummaries(media),
     };
-  } catch (error) {
-    console.error("[Catalog]", error);
-    return { success: false, error: "Failed to load the catalog" };
   }
+
+  const raw = await anilistRequest<AdvancedSearchQuery>(
+    advancedsearch,
+    variables,
+  );
+  return {
+    success: true,
+    hasNextPage: !!raw.Page?.pageInfo?.hasNextPage,
+    media: toSummaries(raw.Page?.media),
+  };
 }

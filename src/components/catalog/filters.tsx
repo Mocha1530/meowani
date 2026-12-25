@@ -20,10 +20,34 @@ import {
 import { cn } from "@/lib/shadcn/utils";
 import { rangeFilters, selectFilters } from "./filter-config";
 import { FilterSelect } from "./filter-select";
+import { useDraft } from "./use-draft";
 import { useFilters } from "./use-filters";
 
 /** Write the URL only after a pause in typing. */
 // const TYPING = { limitUrlUpdates: debounce(350) };
+
+function RangeInput({
+  label, 
+  value, 
+  onCommit, 
+  ...props
+}: {
+  label: string;
+  placeholder: string;
+  min: number;
+  value: string;
+  onCommit: (value: string) => void;
+}) {
+  const { inputProps } = useDraft(value, onCommit);
+  return (
+    <label className="flex min-w-0 flex-col">
+      <span className="py-1.5 text-xs font-bold text-muted-foreground">
+        {label}
+      </span>
+      <Input type="number" inputMode="numeric" {...props} {...inputProps} />
+    </label>
+  )
+}
 
 export function CatalogFilters() {
   const [filters, setFilters] = useFilters();
@@ -33,6 +57,7 @@ export function CatalogFilters() {
     ([key, value]) => key !== "q" && value.length > 0,
   ).length;
   const [open, setOpen] = React.useState(active > 0);
+  const search = useDraft(filters.q, (q) => setFilters({ q: q || null}));
 
   return (
     <Collapsible
@@ -46,8 +71,9 @@ export function CatalogFilters() {
             type="search"
             aria-label="Search anime"
             placeholder="Search for anime, movies..."
-            value={filters.q}
-            onChange={(e) => setFilters({ q: e.target.value || null })}
+            // value={filters.q}
+            // onChange={(e) => setFilters({ q: e.target.value || null })}
+            {...search.inputProps}
           />
           <InputGroupAddon align="inline-start">
             <SearchIcon />
@@ -64,8 +90,13 @@ export function CatalogFilters() {
           variant="outline"
           className="size-10"
           aria-label="Clear search and filters"
-          disabled={!active && !filters.q}
-          onClick={() => setFilters(null)}
+          // disabled={!active && !filters.q}
+          // onClick={() => setFilters(null)}
+          disabled={!active && !search.inputProps.value}
+          onClick={() => {
+            search.reset();
+            setFilters(null);
+          }}
         >
           <Trash2Icon />
         </Button>
@@ -82,7 +113,8 @@ export function CatalogFilters() {
             />
           ))}
           {rangeFilters.map(({ key, label, placeholder, min }) => (
-            <label key={key} className="flex min-w-0 flex-col">
+            {/*
+              <label key={key} className="flex min-w-0 flex-col">
               <span className="py-1.5 text-xs font-bold text-muted-foreground">
                 {label}
               </span>
@@ -97,6 +129,15 @@ export function CatalogFilters() {
                 }
               />
             </label>
+            */}
+            <RangeInput 
+              key={key}
+              label={label}
+              placeholder={placeholder}
+              min={min}
+              value={filters[key]}
+              onCommit={(value) => setFilters({ [key]: value || null })}
+            />
           ))}
         </div>
         {filters.studio && (
