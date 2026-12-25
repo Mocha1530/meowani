@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { siteConfig } from "@/config/site";
 import { getAnimeBySlug } from "@/lib/anime/detail";
+import { pageIcons } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
 type Props = { params: Promise<{ animeId: string; episode: string }> };
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: anime
       ? { canonical: `${siteConfig.url}${routes.anime(anime.id)}` }
       : undefined,
+    icons: pageIcons(anime ? `/anime/${anime.id}` : undefined),
   };
 }
 

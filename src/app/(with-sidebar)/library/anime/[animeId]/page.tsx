@@ -32,7 +32,7 @@ async function Anime({ params }: Props) {
   );
 }
 
-export default function AnimePags(props: Props) {
+export default function AnimePage(props: Props) {
   return (
     <Suspense 
       fallback={
@@ -71,5 +71,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: routes.anime(anime.id),
     image: ogCardUrl(anime),
     type: "video.tv_show",
+    embed: `/anime/${anime.id}`,
   });
 }

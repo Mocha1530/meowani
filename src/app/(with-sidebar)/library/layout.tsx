@@ -5,6 +5,7 @@ export const metadata = pageMetadata({
   description:
     "Discover featured anime, trending now, popular this season, all-time favorites, and upcoming anime.",
   path: "/library",
+  embed: "/library",
 });
 
 export default function LibraryLayout({

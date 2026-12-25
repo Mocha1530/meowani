@@ -11,9 +11,13 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { siteConfig } from "@/config/site";
+import { pageIcons } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = { 
+  alternates: { canonical: "/" },
+  icons: pageIcons("/library"),
+};
 
 export default function HomePage() {
   return (

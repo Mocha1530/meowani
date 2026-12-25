@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
         "/favicon.ico",
         "/sitemap.xml",
         "/~/image",
+        "/~/embed/*",
         "/_next/static/*",
         "/library",
         "/library/anime/*",

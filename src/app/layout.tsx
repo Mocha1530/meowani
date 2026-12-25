@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/config/site";
+import { pageIcons } from "@/lib/metadata";
 import { cn } from "@/lib/shadcn/utils";
 
 import "./globals.css";
@@ -45,10 +46,11 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },
-  icons: {
+  /* icons: {
     icon: [{ url: "/favicon.ico", type: "image/x-icon" }],
     shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
-  },
+  }, */
+  icons: pageIcons(),
 };
 
 export const viewport: Viewport = {

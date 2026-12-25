@@ -21,6 +21,7 @@ export interface AnimeSummary {
   episodes: number | null;
   chapters: number | null;
   description: string | null;
+  score: number | null;
 }
 
 export interface AnimeRelation extends AnimeSummary {
@@ -47,6 +48,7 @@ export interface MediaLike {
   episodes?: number | null;
   chapters?: number | null;
   description?: string | null;
+  averageScore?: number | null;
 }
 
 /** Drop the null holes AniList allows inside its lists. */
@@ -70,6 +72,7 @@ export function toSummary(media: MediaLike): AnimeSummary {
     episodes: media.episodes ?? null,
     chapters: media.chapters ?? null,
     description: media.description ?? null,
+    score: media.averageScore ?? null,
   };
 }
 

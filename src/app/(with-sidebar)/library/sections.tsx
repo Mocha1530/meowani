@@ -1,18 +1,20 @@
-import { cacheLife, cacheTag } from "next/cache";
+// import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 
 import { AnimeCarousel } from "@/components/anime/carousel";
 import { Spotlight, SpotlightUnavailable } from "@/components/anime/spotlight";
-import { popular, seasonal, trending } from "@/constants/anilist/queries";
-import { anilistRequest } from "@/lib/anilist/client";
+// import { popular, seasonal, trending } from "@/constants/anilist/queries";
+// import { anilistRequest } from "@/lib/anilist/client";
+import { getList } from "@/lib/anime/lists";
 import { routes } from "@/lib/routes";
-import type { PopularQuery } from "@/types/anilist-types";
+// import type { PopularQuery } from "@/types/anilist-types";
 import { AnimeSeason } from "@/utils/current-season";
 import { toSummaries, type AnimeSummary } from "@/utils/mapper";
 
+/*
 const LISTS = { trending, popular, seasonal };
 
-/** Cached list fetch. Failures throw, so they are never cached. */
+/ Cached list fetch. Failures throw, so they are never cached. /
 async function getList(
   list: keyof typeof LISTS,
   variables: Record<string, string | number>,
@@ -48,6 +50,7 @@ async function getList(
   });
   return toSummaries(raw.Page?.media);
 }
+*/
 
 /** Pairs a fetch with its uncached fallback and renders the row. */
 async function Row({
